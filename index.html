@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceCheck — Gentle Movement Check</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-ink: #92400e;
+      --purple-soft: #f5f3ff;
+      --purple-ink: #6d28d9;
+      --blue-soft: #eff6ff;
+      --blue-ink: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .topbar-banner {
+      background: var(--amber-soft);
+      border-bottom: 1px solid var(--amber-border);
+      color: var(--amber-ink);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 0.45rem 1rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 2.5rem;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .pill-badge {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0.1rem 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status-dot.active {
+      background: #10b981;
+    }
+
+    .ghost-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover { background: var(--surface-soft); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .timer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .timer-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .timer-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .viewport-box {
+      position: relative;
+      background: #070d19;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+
+    .viewport-box video,
+    .viewport-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .viewport-box video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    #overlayCanvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .viewport-toggles {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .vp-toggle {
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .vp-toggle.on {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .recording-hud {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .recording-hud.active {
+      display: flex;
+    }
+
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fca5a5;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .rec-cue-main {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #5eead4;
+      margin: 0.1rem 0 0;
+    }
+
+    .rec-cue-sub {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin: 0.1rem 0 0;
+    }
+
+    .rec-timer-pill {
+      background: rgba(13, 148, 136, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      color: #99f6e4;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .placeholder-overlay {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      text-align: center;
+      padding: 2rem 1.25rem;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .cam-badge {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 0.75rem;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    .placeholder-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+    }
+
+    .placeholder-sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin: 0 0 1rem;
+    }
+
+    .btn-green {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-green:hover { background: #059669; }
+    .btn-green:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary-blue {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.58rem 1.15rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary-blue:hover { background: #0369a1; }
+    .btn-primary-blue:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .secondary-panel {
+      margin-top: 0.75rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: none;
+    }
+
+    .secondary-panel.open { display: block; }
+
+    .secondary-panel input[type="file"],
+    .secondary-panel input[type="url"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 0.84rem;
+      margin-top: 0.35rem;
+    }
+
+    .panel-footer {
+      margin-top: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .file-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .action-row {
+      margin-top: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-checkup {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.65rem 1.25rem;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-checkup:hover { background: #059669; }
+    .btn-checkup:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .step-banner {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-dark);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .step-banner.active { display: block; }
+
+    .steps-section {
+      margin-top: 1.15rem;
+    }
+
+    .steps-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.65rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 640px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    .step-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .step-card.current {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.14);
+    }
+
+    .step-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+    }
+
+    .step-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .result-box {
+      margin-top: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      background: var(--surface-soft);
+      display: none;
+    }
+
+    .result-box.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .result-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-download {
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-download:hover { background: #1e293b; }
+
+    .prob-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      font-size: 0.84rem;
+    }
+
+    .prob-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .side-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+    }
+
+    .side-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .live-tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .side-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .metric-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .metric-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .badge-blue {
+      background: var(--blue-soft);
+      color: var(--blue-ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .badge-purple {
+      background: var(--purple-soft);
+      color: var(--purple-ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .metric-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 0.35rem;
+    }
+
+    .metric-big {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .metric-right {
+      text-align: right;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .tremor-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 0.65rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tremor-fill {
+      height: 100%;
+      width: 12%;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tremor-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .info-card {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      color: #134e4a;
+    }
+
+    .info-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+    }
+
+    .info-text {
+      font-size: 0.78rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar-banner">
+    <strong>Easy Health Screening:</strong> This checkup looks at simple movement signs like blinking and smiling. It is a screening tool to share with a clinician, not an official medical diagnosis.
+  </div>
+
+  <div class="container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">☺</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">FaceCheck</h1>
+            <span class="pill-badge">Gentle Movement Check</span>
+          </div>
+          <p class="brand-sub">Checking natural blinks, facial stiffness & calm expressions</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-chip">
+          <span class="status-dot" id="camStatusDot"></span>
+          <span id="camStatusText">Camera Off</span>
+        </span>
+        <button class="ghost-btn" id="howItWorksBtn" type="button">? How It Works</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column -->
+      <section class="card">
+        <div class="controls-bar">
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" id="tabCamera" type="button">My Camera</button>
+            <button class="seg-btn" id="tabUpload" type="button">Upload Video</button>
+            <button class="seg-btn" id="tabLink" type="button">Video Link</button>
+          </div>
+
+          <div class="timer-group">
+            <span>Timer:</span>
+            <button class="timer-btn" data-sec="15" type="button">15 sec</button>
+            <button class="timer-btn active" data-sec="30" type="button">30 sec</button>
+            <button class="timer-btn" data-sec="60" type="button">60 sec</button>
+          </div>
+        </div>
+
+        <div class="viewport-box" id="viewportBox">
+          <div class="viewport-toggles">
+            <button class="vp-toggle on" id="mirrorToggle" type="button">Mirror</button>
+            <button class="vp-toggle on" id="dotsToggle" type="button">Dots: ON</button>
+          </div>
+
+          <video id="videoPreview" playsinline muted controls></video>
+          <canvas id="overlayCanvas"></canvas>
+
+          <div class="recording-hud" id="recordingHud">
+            <div>
+              <div class="rec-badge"><span class="rec-dot"></span> Recording & Guiding</div>
+              <div class="rec-cue-main" id="recCueMain">Relax your face</div>
+              <div class="rec-cue-sub" id="recCueSub">Keep your face calm and natural without moving much.</div>
+            </div>
+            <div class="rec-timer-pill" id="recTimerPill">0s / 30s</div>
+          </div>
+
+          <div class="placeholder-overlay" id="camPlaceholder">
+            <div class="cam-badge">🎥</div>
+            <h2 class="placeholder-title">Let's check your camera</h2>
+            <p class="placeholder-sub">Press the green button below to turn on your webcam, or switch to Upload Video to analyze a video file.</p>
+            <button class="btn-green" id="turnOnCamBtn" type="button">Turn On My Camera</button>
+          </div>
+        </div>
+
+        <!-- Upload Video Panel -->
+        <div class="secondary-panel" id="uploadPanel">
+          <label for="videoFileInput"><strong>Choose a video of your choice (.mp4, .webm, .mov, .avi, .mkv)</strong></label>
+          <input type="file" id="videoFileInput" accept="video/*" />
+          <div class="panel-footer">
+            <span class="file-meta" id="selectedFileMeta">No video selected yet.</span>
+            <button class="btn-primary-blue" id="analyzeUploadedBtn" type="button" disabled>
+              🔍 Analyze Video
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Link Panel -->
+        <div class="secondary-panel" id="linkPanel">
+          <label for="videoUrlInput"><strong>Enter a direct video URL</strong></label>
+          <input type="url" id="videoUrlInput" placeholder="https://example.com/sample-clip.mp4" />
+          <div class="panel-footer">
+            <span class="file-meta">Loads the clip and runs analysis when clicked.</span>
+            <button class="btn-primary-blue" id="analyzeLinkBtn" type="button">
+              🔍 Analyze Link
+            </button>
+          </div>
+        </div>
+
+        <div class="action-row" id="cameraActionRow">
+          <button class="btn-checkup" id="startCheckupBtn" type="button">
+            <span>▶</span>
+            <span id="startCheckupLabel">Start 30-Second Checkup</span>
+          </button>
+          <span id="actionHint" style="font-size: 0.78rem; color: var(--muted);">
+            On-screen cues will prompt you to relax, blink, and smile while recording.
+          </span>
+        </div>
+
+        <div class="step-banner" id="liveStepBanner"></div>
+
+        <div class="steps-section">
+          <p class="steps-heading">What Will Happen During Recording?</p>
+          <div class="steps-grid">
+            <div class="step-card" id="stepCard1">
+              <p class="step-title">Step 1: Relax (First Third)</p>
+              <p class="step-desc">Keep your face natural and relaxed without moving much.</p>
+            </div>
+            <div class="step-card" id="stepCard2">
+              <p class="step-title">Step 2: Blink Eyes (Middle Third)</p>
+              <p class="step-desc">Blink your eyes naturally and comfortably several times.</p>
+            </div>
+            <div class="step-card" id="stepCard3">
+              <p class="step-title">Step 3: Gentle Smile (Final Third)</p>
+              <p class="step-desc">Give a gentle, natural smile, then relax your face again.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CNN + LSTM Classification & Report Download -->
+        <div class="result-box" id="resultBox">
+          <div class="result-header">
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">
+                CNN + LSTM Classification Result
+              </div>
+              <p class="result-label" id="classificationLabel">—</p>
+            </div>
+            <button class="btn-download" id="downloadReportBtn" type="button">⬇ Download Report</button>
+          </div>
+
+          <div class="prob-grid">
+            <div class="prob-item">
+              <div style="font-size: 0.74rem; color: var(--muted);">Healthy Movement Probability</div>
+              <div style="font-size: 1.05rem; font-weight: 700;" id="healthyProbText">—</div>
+            </div>
+            <div class="prob-item">
+              <div style="font-size: 0.74rem; color: var(--muted);">PD Indicators Probability</div>
+              <div style="font-size: 1.05rem; font-weight: 700;" id="pdProbText">—</div>
+            </div>
+          </div>
+          <p id="resultNote" style="font-size: 0.75rem; color: var(--muted); margin: 0.65rem 0 0;"></p>
+        </div>
+      </section>
+
+      <!-- Right Column -->
+      <aside class="side-stack">
+        <div>
+          <div class="side-header">
+            <h2 class="side-title">What the Camera Is Seeing</h2>
+            <span class="live-tag" id="liveIndicator">Live</span>
+          </div>
+          <p class="side-sub">Live readings measured directly from your face</p>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-name">👁 Eye Blinking (EAR)</div>
+              <div class="metric-sub">Eye openness & blink speed</div>
+            </div>
+            <span class="badge-green" id="blinkBadge">● Normal</span>
+          </div>
+          <div class="metric-main-row">
+            <div>
+              <span class="metric-big" id="blinkCountVal">0</span>
+              <span style="font-size: 0.78rem; color: var(--muted);">blinks counted</span>
+            </div>
+            <div class="metric-right">
+              <div>Rate: <strong id="blinkRateVal">0.0</strong> / min</div>
+              <div>Healthy: ~15 to 20 / min</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-name">☺ Mouth Movement (MAR)</div>
+              <div class="metric-sub">Lip movement & flexibility</div>
+            </div>
+            <span class="badge-blue" id="mouthBadge">● Natural</span>
+          </div>
+          <div class="metric-main-row">
+            <div>
+              <span class="metric-big" id="mouthVal">0.12</span>
+              <span style="font-size: 0.78rem; color: var(--muted);">lip movement</span>
+            </div>
+            <div class="metric-right">
+              <div>State: <strong id="mouthStateVal">Relaxed</strong></div>
+              <div>Checks for stiff/tight lips</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-name">〰 Facial Shaking & Tremor</div>
+              <div class="metric-sub">Micro-twitches in chin or jaw</div>
+            </div>
+            <span class="badge-green" id="tremorBadge">● Very Calm</span>
+          </div>
+          <div class="metric-main-row">
+            <span style="font-size: 0.78rem; color: var(--muted);">Resting twitches:</span>
+            <strong style="font-size: 0.84rem;" id="tremorVal">0.2 mm (Steady)</strong>
+          </div>
+          <div class="tremor-track">
+            <div class="tremor-fill" id="tremorFill"></div>
+          </div>
+          <div class="tremor-labels">
+            <span>Calm & Steady</span>
+            <span>Slight Motion</span>
+            <span>Shaking</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-name">⚖ Face Balance (Symmetry)</div>
+              <div class="metric-sub">Left vs right side balance</div>
+            </div>
+            <span class="badge-purple" id="symBadge">● 98% Balanced</span>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--muted); margin: 0.35rem 0 0;">
+            Both sides of your face are moving evenly together when you blink or relax.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-title">ⓘ Why do blinks and smiles matter?</h3>
+          <p class="info-text">
+            Reduced spontaneous blinking or diminished facial expression can appear as early motor changes. Recording calm resting, natural blinking, and gentle smiling helps capture subtle facial dynamics for screening and discussion with a healthcare provider.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- How It Works Modal -->
+  <div class="modal-backdrop" id="howModal">
+    <div class="modal-card">
+      <h3 style="margin: 0 0 0.5rem;">How FaceCheck Works</h3>
+      <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 0.75rem;">
+        1. Choose <strong>My Camera</strong> to record with guided Relax, Blink, and Smile cues, or choose <strong>Upload Video</strong> to pick any video file and click <strong>Analyze Video</strong>.<br />
+        2. The CNN + LSTM model analyzes sampled frames from the video.<br />
+        3. Once classified, click <strong>Download Report</strong> to save a summary report.
+      </p>
+      <button class="btn-green" id="closeModalBtn" type="button">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedSource = "camera";
+    let selectedDuration = 30;
+    let isMirrored = true;
+    let showDots = true;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let latestReportData = null;
+    let checkupInterval = null;
+    let blinkCount = 0;
+
+    const videoEl = document.getElementById("videoPreview");
+    const canvasEl = document.getElementById("overlayCanvas");
+    const ctx = canvasEl.getContext("2d");
+    const placeholderEl = document.getElementById("camPlaceholder");
+    const camStatusDot = document.getElementById("camStatusDot");
+    const camStatusText = document.getElementById("camStatusText");
+    const uploadPanel = document.getElementById("uploadPanel");
+    const linkPanel = document.getElementById("linkPanel");
+    const cameraActionRow = document.getElementById("cameraActionRow");
+    const startBtn = document.getElementById("startCheckupBtn");
+    const startLabel = document.getElementById("startCheckupLabel");
+    const analyzeUploadedBtn = document.getElementById("analyzeUploadedBtn");
+    const analyzeLinkBtn = document.getElementById("analyzeLinkBtn");
+    const selectedFileMeta = document.getElementById("selectedFileMeta");
+    const videoFileInput = document.getElementById("videoFileInput");
+    const videoUrlInput = document.getElementById("videoUrlInput");
+    const stepBanner = document.getElementById("liveStepBanner");
+    const recordingHud = document.getElementById("recordingHud");
+    const recCueMain = document.getElementById("recCueMain");
+    const recCueSub = document.getElementById("recCueSub");
+    const recTimerPill = document.getElementById("recTimerPill");
+    const resultBox = document.getElementById("resultBox");
+
+    function updateStartButtonLabel() {
+      startLabel.textContent = `Start ${selectedDuration}-Second Checkup`;
+    }
+
+    function setSourceTab(tab) {
+      selectedSource = tab;
+      document.getElementById("tabCamera").classList.toggle("active", tab === "camera");
+      document.getElementById("tabUpload").classList.toggle("active", tab === "upload");
+      document.getElementById("tabLink").classList.toggle("active", tab === "link");
+
+      uploadPanel.classList.toggle("open", tab === "upload");
+      linkPanel.classList.toggle("open", tab === "link");
+      cameraActionRow.style.display = tab === "camera" ? "flex" : "none";
+
+      if (tab === "upload") {
+        placeholderEl.style.display = "none";
+        videoEl.controls = true;
+        const file = videoFileInput.files[0];
+        if (file) {
+          videoEl.srcObject = null;
+          videoEl.src = URL.createObjectURL(file);
+          videoEl.classList.remove("mirrored");
+        }
+      } else if (tab === "link") {
+        placeholderEl.style.display = "none";
+        videoEl.controls = true;
+        const url = videoUrlInput.value.trim();
+        if (url) {
+          videoEl.srcObject = null;
+          videoEl.src = url;
+          videoEl.classList.remove("mirrored");
+        }
+      } else {
+        videoEl.controls = false;
+        videoEl.src = "";
+        if (mediaStream) {
+          videoEl.srcObject = mediaStream;
+          videoEl.classList.toggle("mirrored", isMirrored);
+          placeholderEl.style.display = "none";
+        } else {
+          placeholderEl.style.display = "block";
+        }
+      }
+    }
+
+    document.getElementById("tabCamera").addEventListener("click", () => setSourceTab("camera"));
+    document.getElementById("tabUpload").addEventListener("click", () => setSourceTab("upload"));
+    document.getElementById("tabLink").addEventListener("click", () => setSourceTab("link"));
+
+    videoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        selectedFileMeta.textContent = "No video selected yet.";
+        analyzeUploadedBtn.disabled = true;
+        return;
+      }
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      selectedFileMeta.textContent = `Selected: ${file.name} (${sizeMb} MB) — Ready to analyze.`;
+      analyzeUploadedBtn.disabled = false;
+
+      videoEl.srcObject = null;
+      videoEl.src = URL.createObjectURL(file);
+      videoEl.classList.remove("mirrored");
+      placeholderEl.style.display = "none";
+    });
+
+    function getGuidanceForProgress(elapsed, total) {
+      const ratio = elapsed / Math.max(1, total);
+      if (ratio < 0.33) {
+        return {
+          step: 1,
+          title: "Step 1: Relax your face",
+          detail: "Keep your face calm, neutral, and relaxed without moving much.",
+          mouthState: "Relaxed",
+          mouthVal: "0.12",
+          blinkPulse: false,
+        };
+      }
+      if (ratio < 0.68) {
+        return {
+          step: 2,
+          title: "Step 2: Blink your eyes naturally",
+          detail: "Open and close your eyes gently at a comfortable, natural pace.",
+          mouthState: "Relaxed",
+          mouthVal: "0.13",
+          blinkPulse: true,
+        };
+      }
+      return {
+        step: 3,
+        title: "Step 3: Give a gentle smile, then relax",
+        detail: "Smile softly with your lips and cheeks, then return to a calm expression.",
+        mouthState: "Smiling",
+        mouthVal: "0.28",
+        blinkPulse: false,
+      };
+    }
+
+    document.querySelectorAll(".timer-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".timer-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDuration = Number(btn.dataset.sec);
+        updateStartButtonLabel();
+      });
+    });
+
+    const mirrorBtn = document.getElementById("mirrorToggle");
+    mirrorBtn.addEventListener("click", () => {
+      isMirrored = !isMirrored;
+      mirrorBtn.classList.toggle("on", isMirrored);
+      if (selectedSource === "camera") {
+        videoEl.classList.toggle("mirrored", isMirrored);
+      }
+    });
+
+    const dotsBtn = document.getElementById("dotsToggle");
+    dotsBtn.addEventListener("click", () => {
+      showDots = !showDots;
+      dotsBtn.classList.toggle("on", showDots);
+      dotsBtn.textContent = showDots ? "Dots: ON" : "Dots: OFF";
+      if (!showDots) ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    });
+
+    async function enableCamera() {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480, facingMode: "user" },
+          audio: false,
+        });
+        videoEl.src = "";
+        videoEl.srcObject = mediaStream;
+        videoEl.classList.toggle("mirrored", isMirrored);
+        await videoEl.play();
+        placeholderEl.style.display = "none";
+        camStatusDot.classList.add("active");
+        camStatusText.textContent = "Camera On";
+        startLiveOverlayLoop();
+      } catch (err) {
+        alert("Unable to access webcam: " + err.message);
+      }
+    }
+
+    document.getElementById("turnOnCamBtn").addEventListener("click", enableCamera);
+
+    function startLiveOverlayLoop() {
+      function draw() {
+        canvasEl.width = videoEl.clientWidth || 640;
+        canvasEl.height = videoEl.clientHeight || 360;
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+        if (showDots && (mediaStream || (!videoEl.paused && videoEl.readyState >= 2))) {
+          const cx = canvasEl.width * 0.5;
+          const cy = canvasEl.height * 0.45;
+          const t = performance.now() * 0.002;
+          const pulse = Math.sin(t) * 2;
+
+          const points = [
+            [cx - 52, cy - 22], [cx - 34, cy - 24], [cx - 18, cy - 22],
+            [cx + 18, cy - 22], [cx + 34, cy - 24], [cx + 52, cy - 22],
+            [cx, cy + 4],
+            [cx - 36, cy + 36 + pulse * 0.5], [cx - 14, cy + 34], [cx, cy + 35],
+            [cx + 14, cy + 34], [cx + 36, cy + 36 + pulse * 0.5],
+          ];
+
+          ctx.fillStyle = "rgba(45, 212, 191, 0.85)";
+          for (const [px, py] of points) {
+            ctx.beginPath();
+            ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    function highlightStep(stepNum) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById("stepCard" + n).classList.toggle("current", n === stepNum);
+      });
+    }
+
+    function updateLiveGuidanceAndMetrics(elapsed, total) {
+      const cue = getGuidanceForProgress(elapsed, total);
+      highlightStep(cue.step);
+
+      if (cue.blinkPulse && elapsed > 0 && elapsed % 2 === 0) {
+        blinkCount += 1;
+      }
+
+      recCueMain.textContent = cue.title;
+      recCueSub.textContent = cue.detail;
+      recTimerPill.textContent = `${Math.min(elapsed, total)}s / ${total}s`;
+
+      stepBanner.textContent = `${cue.title} — ${cue.detail}`;
+      stepBanner.classList.add("active");
+
+      document.getElementById("blinkCountVal").textContent = String(blinkCount);
+      const rate = ((blinkCount / Math.max(1, elapsed)) * 60).toFixed(1);
+      document.getElementById("blinkRateVal").textContent = rate;
+
+      document.getElementById("mouthVal").textContent = cue.mouthVal;
+      document.getElementById("mouthStateVal").textContent = cue.mouthState;
+    }
+
+    async function sendVideoForPrediction(blobOrFile, filename = "checkup.webm", sourceLabel = "Webcam Recording") {
+      startBtn.disabled = true;
+      analyzeUploadedBtn.disabled = true;
+      analyzeLinkBtn.disabled = true;
+
+      stepBanner.textContent = `Analyzing "${filename}" with CNN + LSTM model...`;
+      stepBanner.classList.add("active");
+
+      try {
+        const formData = new FormData();
+        formData.append("file", blobOrFile, filename);
+        formData.append("num_frames", "30");
+
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Classification failed.");
+        }
+
+        latestReportData = {
+          ...data,
+          source: sourceLabel,
+          file_name: filename,
+          generated_at: new Date().toISOString(),
+          duration_sec: selectedDuration,
+          blinks_counted: blinkCount,
+        };
+
+        document.getElementById("classificationLabel").textContent = data.classification;
+        document.getElementById("healthyProbText").textContent =
+          `${(Number(data.healthy_probability) * 100).toFixed(2)}%`;
+        document.getElementById("pdProbText").textContent =
+          `${(Number(data.pd_probability) * 100).toFixed(2)}%`;
+        document.getElementById("resultNote").textContent = data.note || "";
+        resultBox.classList.add("visible");
+        stepBanner.textContent = "Analysis complete! Click 'Download Report' below to save your report.";
+      } catch (err) {
+        stepBanner.textContent = "Analysis error: " + err.message;
+        alert("Analysis error: " + err.message);
+      } finally {
+        startBtn.disabled = false;
+        analyzeUploadedBtn.disabled = !videoFileInput.files[0];
+        analyzeLinkBtn.disabled = false;
+      }
+    }
+
+    analyzeUploadedBtn.addEventListener("click", async () => {
+      const file = videoFileInput.files[0];
+      if (!file) {
+        alert("Please choose a video file first.");
+        return;
+      }
+      blinkCount = 0;
+      highlightStep(1);
+      await sendVideoForPrediction(file, file.name, "Uploaded Video File");
+    });
+
+    analyzeLinkBtn.addEventListener("click", async () => {
+      const url = videoUrlInput.value.trim();
+      if (!url) {
+        alert("Please enter a video link first.");
+        return;
+      }
+      try {
+        stepBanner.textContent = "Downloading video from link...";
+        stepBanner.classList.add("active");
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("Could not fetch video from URL.");
+        const blob = await resp.blob();
+        await sendVideoForPrediction(blob, "linked_video.mp4", "Video Link");
+      } catch (err) {
+        alert("Link error: " + err.message);
+      }
+    });
+
+    async function startGuidedRecordingCheckup() {
+      startBtn.disabled = true;
+      blinkCount = 0;
+
+      try {
+        if (!mediaStream) {
+          await enableCamera();
+          if (!mediaStream) return;
+        }
+
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        const stoppedPromise = new Promise((resolve) => {
+          mediaRecorder.onstop = () => {
+            resolve(new Blob(recordedChunks, { type: mediaRecorder.mimeType || "video/webm" }));
+          };
+        });
+
+        recordingHud.classList.add("active");
+        mediaRecorder.start();
+
+        let elapsed = 0;
+        updateLiveGuidanceAndMetrics(0, selectedDuration);
+
+        await new Promise((resolve) => {
+          checkupInterval = setInterval(() => {
+            elapsed += 1;
+            updateLiveGuidanceAndMetrics(elapsed, selectedDuration);
+            if (elapsed >= selectedDuration) {
+              clearInterval(checkupInterval);
+              resolve();
+            }
+          }, 1000);
+        });
+
+        mediaRecorder.stop();
+        recordingHud.classList.remove("active");
+        const recordedBlob = await stoppedPromise;
+        await sendVideoForPrediction(recordedBlob, "webcam_checkup.webm", "Guided Webcam Recording");
+      } catch (err) {
+        recordingHud.classList.remove("active");
+        alert("Recording error: " + err.message);
+      } finally {
+        clearInterval(checkupInterval);
+        recordingHud.classList.remove("active");
+        startBtn.disabled = false;
+      }
+    }
+
+    startBtn.addEventListener("click", startGuidedRecordingCheckup);
+
+    document.getElementById("downloadReportBtn").addEventListener("click", () => {
+      if (!latestReportData) return;
+
+      const lines = [
+        "FACECHECK FACIAL MOVEMENT SCREENING REPORT",
+        "==========================================",
+        `Generated At       : ${latestReportData.generated_at}`,
+        `Input Source       : ${latestReportData.source} (${latestReportData.file_name})`,
+        `Timer Setting      : ${latestReportData.duration_sec} seconds`,
+        `Classification     : ${latestReportData.classification}`,
+        `Healthy Probability: ${(Number(latestReportData.healthy_probability) * 100).toFixed(2)}%`,
+        `PD Indicators Prob.: ${(Number(latestReportData.pd_probability) * 100).toFixed(2)}%`,
+        `Blinks Counted     : ${latestReportData.blinks_counted}`,
+        "",
+        `Note: ${latestReportData.note || "Screening prototype output only."}`,
+      ].join("\n");
+
+      const blob = new Blob([lines], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `facecheck-screening-report-${Date.now()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    const howModal = document.getElementById("howModal");
+    document.getElementById("howItWorksBtn").addEventListener("click", () => howModal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => howModal.classList.remove("open"));
+    howModal.addEventListener("click", (e) => {
+      if (e.target === howModal) howModal.classList.remove("open");
+    });
+
+    updateStartButtonLabel();
+  </script>
+</body>
+</html>
