@@ -1,4 +1,4 @@
-# Facial Motor Screening Web Application (CNN + BiLSTM)
+# Parkinsons Disease Detection using Facial Expression Analysis (CNN + BiLSTM)
 
 A FastAPI-based preliminary screening prototype for whole-face video analysis using a **ResNet18 + Bidirectional LSTM** pipeline, paired with a single-file HTML/CSS/JS frontend and CLI evaluation tools.
 
